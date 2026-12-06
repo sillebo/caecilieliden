@@ -12,9 +12,8 @@
 @layer base {
   html {
     color-scheme: light;
-    /* Horizontal page navigation is handled by our own swipe/scroll logic —
-       stop the browser's native swipe-to-go-back/forward gesture (and its
-       arrow indicator) from also firing on the same trackpad gesture. */
+    /* Stop the browser's native swipe-to-go-back/forward gesture (and its
+       arrow indicator) from firing on a sideways trackpad scroll. */
     overscroll-behavior-x: none;
   }
 
@@ -49,23 +48,6 @@
   body,
   * {
     cursor: none !important;
-  }
-}
-
-/* The fixed bio sidebar is positioned off --header-height. That variable used
-   to be set only by JavaScript, after hydration, so the server-rendered HTML
-   painted against the fallback and everything the variable positions jumped
-   the moment the script ran — most visibly on the first client navigation.
-   The header's height is plain CSS, though: its padding plus the fixed 55px
-   flower/filter row. So it is declared here, correct from the first paint, and
-   the measurement in site-frame.tsx only ever confirms it. */
-:root {
-  --header-height: calc(1rem + 55px + 1.5rem); /* pt-4 + row + pb-6 */
-}
-
-@media (width >= 40rem) {
-  :root {
-    --header-height: calc(3rem + 55px + 1.5rem); /* sm:pt-12 + row + pb-6 */
   }
 }
 

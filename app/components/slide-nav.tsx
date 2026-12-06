@@ -13,19 +13,17 @@ interface SlideNavProps {
   onSelect: (index: number) => void;
 }
 
-// Same pill look and width animation as the front-page filter (see PageNav) —
+// Same pill look and width animation as the old front-page filter —
 // a single bordered, overflow-hidden capsule (not three separately-bordered
-// pieces) so there's exactly one border line with no seams. Kept as its own
-// component (rather than generalizing PageNav itself) since this one picks a
-// local slide index via a button/callback instead of navigating routes via
-// next/link.
+// pieces) so there's exactly one border line with no seams. It picks a local
+// slide index via a button/callback rather than navigating routes.
 // Half the h-9 height at sm+, i.e. a true half-circle on each end. On phone
 // the caps are narrowed: these navs have up to four pills, and with the
 // longest label expanded the full row is a few pixels wider than a 375px
 // screen, which pushed the last pill onto a second line.
 const CAP = "h-9 shrink-0 w-3 sm:w-[18px]";
 // Critically damped, so the width never overshoots its target and bumps a
-// pill onto a second line mid-animation. See PageNav.
+// pill onto a second line mid-animation.
 const SPRING = { type: "spring" as const, stiffness: 700, damping: 53 };
 
 export default function SlideNav({

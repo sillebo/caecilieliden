@@ -1,13 +1,17 @@
 import ArtboardCard, { CardDesign } from "@/app/components/artboard-card";
+import PaintingGrid from "@/app/components/painting-grid";
+import SectionHeader from "@/app/components/section-header";
 
-// Each card is drawn in code from its 964x470 Figma artboard: the title, year,
-// intro and keywords are all real text, and only the photography/illustration
-// is an image. `title` stays the long, readable version used as the link's
-// accessible name.
+// Each card is drawn in code from its 470x470 Figma artboard: title, hook,
+// year and keywords are all real text. The artwork is scattered across the
+// card's empty middle, in the order listed here. The longer description is not drawn for now. `title` stays
+// the long, readable version used as the link's accessible name.
 const projects: {
   href: string;
   title: string;
   design: CardDesign;
+  /** Left off the front page for now, but kept so it can come back. */
+  hidden?: boolean;
 }[] = [
   {
     href: "/projects/co-design-ai-acute-health",
@@ -15,13 +19,26 @@ const projects: {
       "Co-designing AI for the Danish emergency medical helpline Akuttelefonen 1813 (Bachelor Thesis Project)",
     design: {
       heading:
-        "Co-designing AI for the Danish emergency medical helpline Akuttelefonen 1813",
+        "Bachelor thesis: Co-designing AI for the Danish emergency medical helpline Akuttelefonen 1813",
+      headingShort:
+        "Bachelor thesis: Co-designing AI for the Danish emergency medical helpline",
+      hook: "How should we design AI for high-risk situations?",
       footer: "2026",
-      tag: { label: "Bachelor Thesis Project" },
       description:
         'Denmark\'s emergency helpline Akuttelefonen 1813 answers ~900,000 calls a year. A third of the calls are non-acute, with wait times of hours on the busiest days. We found uncertainty to be the main cause. People cannot tell whether their own situation counts as "acute." Through co-design with former callers, we developed a set of interaction design policies for an AI self-triage system that helps people assess their own situation with confidence.',
-      keywords: ["Healthcare", "AI", "Co-design", "Design Research", "IxD"],
-      artwork: [{ src: "/projects/co-design-ai-acute-health/aico.png" }],
+      keywords: ["AI", "Co-design", "Healthcare", "Design Research", "IxD"],
+      artwork: [
+        // A touch smaller than the shared two-picture layout, so the left
+        // photo can come in from the edge without the right one running out.
+        {
+          src: "/projects/co-design-ai-acute-health/workshop-1.png",
+          slot: { left: 2, width: 40, height: 29 },
+        },
+        {
+          src: "/projects/co-design-ai-acute-health/workshop-2.png",
+          slot: { left: 51, width: 40, height: 29 },
+        },
+      ],
     },
   },
   {
@@ -29,12 +46,15 @@ const projects: {
     title: "Strangers on Transit LED Installation",
     design: {
       heading: "Strangers on transit",
+      hook: "How can strangers be nudged to play together?",
+      hookFont: "bitcount",
       footer: "2026",
       description:
         "On transport we sit together but disappear into our phones. I built a playful LED system that lets strangers connect through low stakes interaction.",
       keywords: ["Play", "Public Spaces", "Design Research", "Arduino", "IxD"],
       artwork: [
-        { src: "/projects/led-installation-strangers-transit/artwork.png" },
+        { src: "/projects/led-installation-strangers-transit/led-closeup.png" },
+        { src: "/projects/led-installation-strangers-transit/stog.png" },
       ],
     },
   },
@@ -43,6 +63,8 @@ const projects: {
     title: "1000 Rejections, a Live Experiment and Creative Data Visualization",
     design: {
       heading: "1000 rejections",
+      hook: "Visualizing getting myself rejected 1000 times",
+      hookFont: "serif",
       footer: "2026-2027",
       tag: { label: "Live Experiment", color: "#EE2427" },
       description:
@@ -53,15 +75,22 @@ const projects: {
         "Personal Data",
       ],
       artwork: [
-        { src: "/projects/1000-rejections-journey-creative-data-viz/dots.png" },
+        // The top half of the spiral, as wide as the text, sitting on the
+        // year line like a rising sun.
+        {
+          src: "/projects/1000-rejections-journey-creative-data-viz/dots-top.png",
+          slot: { left: 0, top: 100, width: 88.9, height: 44.4, tilt: 0 },
+        },
       ],
     },
   },
   {
     href: "/projects/codesign-project",
     title: "Co-designing with a Live-Action Roleplay Community",
+    hidden: true,
     design: {
       heading: "Co-design with a live-action roleplay community",
+      hook: "How do you check in a fantasy army without the queue?",
       footer: "2025",
       description:
         "Long check in queues at events were wearing the volunteers down. With them we co-designed a QR-code check in that cuts the manual work.",
@@ -73,20 +102,46 @@ const projects: {
 
 export default function Home() {
   return (
-    // Snapped to exactly one or two cards wide, never anything in between, so
-    // the row shrink-wraps its cards instead of stretching to whatever space
-    // is going. The switch is a container query on the content column, so it
-    // happens the moment that column really can hold a 944px card and not a
-    // pixel before — see the note on the container in SiteFrame.
-    // mx-auto only while the page is stacked, where the cards centre under the
-    // bio. Once the bio is a sidebar the cards start at the left edge of their
-    // column: the column can be wider than a square card (any window from 1328
-    // up to the 1382 the wide card needs), and centring in it opened a gap
-    // beside the bio that was not the layout's gap.
-    <div className="mx-auto lg:mx-0 flex max-w-[460px] flex-wrap content-start justify-center gap-6 @min-[944px]:max-w-[944px]">
-      {projects.map((project) => (
-        <ArtboardCard key={project.href} {...project} />
-      ))}
-    </div>
+    <>
+      {/* One square card a row until the content column can hold two of the
+          old 460 squares (944 with their gap), then two a row that grow with
+          the column up to 540 each. The switch is a container query on the
+          content column, not the window — see the note on the container in
+          SiteFrame. mx-auto only while the page is stacked, where the cards
+          centre under the bio. Once the bio is a sidebar the cards start at
+          the left edge of their column, so the gap beside the bio stays the
+          layout's gap. The header sits inside the same box, so it always
+          lines up with the cards' left edge. */}
+      <section
+        aria-labelledby="design-projects"
+        className="mx-auto w-full max-w-[460px] lg:mx-0 @min-[944px]:max-w-[1104px]"
+      >
+        <SectionHeader id="design-projects">design projects</SectionHeader>
+        <div className="grid grid-cols-1 content-start gap-6 @min-[944px]:grid-cols-2">
+          {projects
+            .filter((project) => !project.hidden)
+            .map(({ href, title, design }) => (
+              <ArtboardCard
+                key={href}
+                href={href}
+                title={title}
+                design={design}
+              />
+            ))}
+        </div>
+      </section>
+
+      {/* Anchored, so the old /art address and the gallery's flower can land
+          straight on it. scroll-mt keeps the header clear of the top edge,
+          the same 87 the page itself starts at. */}
+      <section
+        id="paintings"
+        aria-labelledby="paintings-header"
+        className="mt-16 scroll-mt-[87px]"
+      >
+        <SectionHeader id="paintings-header">paintings</SectionHeader>
+        <PaintingGrid />
+      </section>
+    </>
   );
 }

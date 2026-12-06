@@ -31,7 +31,7 @@ export default async function GalleryPage({ params }: GalleryPageProps) {
       <CustomCursor />
       <div className="min-h-screen bg-white text-foreground font-plex">
         <div className="h-[71px] lg:h-0">
-          <FlowerLink href="/art" />
+          <FlowerLink href="/#paintings" />
         </div>
 
         <main className="min-h-screen flex items-center justify-center px-6 py-12">

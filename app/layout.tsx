@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Mada, Madimi_One, IBM_Plex_Sans } from "next/font/google";
+import {
+  Mada,
+  Madimi_One,
+  IBM_Plex_Sans,
+  Bitcount_Prop_Double,
+} from "next/font/google";
 import "./globals.css";
 
 const mada = Mada({
@@ -20,6 +25,14 @@ const ibmPlexSans = IBM_Plex_Sans({
   style: ["normal", "italic"],
   subsets: ["latin"],
   variable: "--font-plex-sans",
+});
+
+// A pixel face for a card hook that wants to stand out. It has no italic file;
+// its slant axis (down to -8 degrees) is its italic, so that axis is loaded.
+const bitcount = Bitcount_Prop_Double({
+  subsets: ["latin"],
+  axes: ["slnt"],
+  variable: "--font-bitcount-prop-double",
 });
 
 export const metadata: Metadata = {
@@ -58,7 +71,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${mada.variable} ${madimiOne.variable} ${ibmPlexSans.variable} antialiased`}
+        className={`${mada.variable} ${madimiOne.variable} ${ibmPlexSans.variable} ${bitcount.variable} antialiased`}
       >
         {children}
       </body>

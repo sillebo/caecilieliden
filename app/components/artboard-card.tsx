@@ -1,19 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
 
-// Front-page cards are laid out straight from their Figma artboard: every
-// coordinate is in board pixels and expressed as a percentage, so a card scales
-// with its grid column instead of only being right at one size. Type is the
-// deliberate exception — it stays at the filter pills' fixed size.
-//
-// There are two boards. The wide one is two of the old 470px squares side by
-// side plus the gap that sat between them, and fills a whole row: title, art
-// and year down the left square, intro and keywords down the right. Once the
-// page is too narrow for that, the card returns to the single square and drops
-// the right-hand column, since there is no room to set it.
-const WIDE_W = 964;
+// Front-page cards are laid out from their 470x470 Figma artboard. The card
+// itself scales with its grid column; the type stays at fixed sizes, and the
+// text is laid out as a real stack rather than placed by hand, so a longer
+// title or hook simply takes more room instead of running into the next line.
 const SQUARE_W = 470;
 const BOARD_H = 470;
+// On a phone the card is drawn 3:4 instead of square: the hook takes most of a
+// square that narrow and left the pictures a strip a few dozen pixels tall.
+const PHONE_H = 627;
 
 // The card's outline: a rounded rectangle at rest, and on hover a wave that
 // runs right around it, corners included.
@@ -45,19 +41,20 @@ const BOARD_H = 470;
 // dissolving one drawing into another. Curves only interpolate against curves
 // of the same shape of path, which is why the resting rectangle is subdivided
 // into segments it does not otherwise need.
-//
-// Arc counts are per board, picked so that a step comes out about the same
-// length whichever board is drawn — that is what keeps the wave the same size
-// on the square card as on the wide one, rather than stretching with it.
-const outlineFor = (boardW: number, arcsX: number, arcsY: number) => {
+const outlineFor = (
+  boardW: number,
+  boardH: number,
+  arcsX: number,
+  arcsY: number,
+) => {
   const INSET = 0.5; // the stroke's own centre line, half a pixel in
-  const RESTING_RADIUS = 15;
+  const RESTING_RADIUS = 30;
   // The handle length that turns a cubic into a quarter circle of radius one.
   const HANDLE = (4 / 3) * Math.tan(Math.PI / 8);
 
   const lo = INSET;
   const hiX = boardW - INSET;
-  const hiY = BOARD_H - INSET;
+  const hiY = boardH - INSET;
   const width = hiX - lo;
   const height = hiY - lo;
   const denominator = arcsX * arcsY - 1;
@@ -159,50 +156,85 @@ const outlineFor = (boardW: number, arcsX: number, arcsY: number) => {
 };
 
 // Both arc counts even, so that each side ends on the same turn it needs to
-// repeat into the corner and all four corners come out identical. 22x10 on the
-// wide board and 10x10 on the square both give a step of about 42px.
-const WIDE_OUTLINE = outlineFor(WIDE_W, 22, 10);
-const SQUARE_OUTLINE = outlineFor(SQUARE_W, 10, 10);
+// repeat into the corner and all four corners come out identical. 10x10 on the
+// square gives a step of about 42px.
+const SQUARE_OUTLINE = outlineFor(SQUARE_W, BOARD_H, 10, 10);
+// 14 arcs down the taller phone board keeps the step at about the same 42px.
+const PHONE_OUTLINE = outlineFor(SQUARE_W, PHONE_H, 10, 14);
 
-// The card reads as two columns. The left one stacks title, artwork and year;
-// the right one stacks tag, intro and keywords. Both are laid out as real
-// stacks rather than placed by hand, so the artwork simply takes whatever
-// height is left between the text above and below it and can never sit on top
-// of either, whatever length the title runs to.
+// One stack down the card: tag and title at the top, the hook under it, and
+// year and keywords along the bottom. The insets are percentages of the board
+// so they scale with the card: 26 in from the sides (26/470 = 5.5319%) and 31
+// off the top and bottom (31/470 = 6.5957%).
+const CONTENT = "top-[6.5957%] bottom-[6.5957%] left-[5.5319%] right-[5.5319%]";
+
+// The faces a hook can be set in other than the default. Bitcount has no
+// italic file: its slant axis is its italic, so the slant is set directly.
+const HOOK_FONTS = {
+  bitcount:
+    "font-[family-name:var(--font-bitcount-prop-double)] font-normal not-italic [font-variation-settings:'slnt'_-8]",
+  serif:
+    // Georgia ships with macOS, iOS and Windows, so it is not downloaded;
+    // Android falls back to its own serif.
+    "font-[Georgia,_serif] font-normal italic",
+};
+
+// Where the pictures sit, by how many a card has: scattered across the
+// empty space between the hook and the year, each a little askew, so they read
+// as photos dropped on the card rather than a grid. Each picture is fitted
+// whole inside its box, so tall and wide ones both work.
 //
-// The insets are written out as percentages because they have to change with
-// the board and Tailwind needs to see the literal value. In board pixels they
-// are the same on both: 26 in from the sides, 31 off the top and bottom.
-//   sides, square board   26/470 = 5.5319%
-//   sides, wide board     26/964 = 2.6971%
-//   top and bottom        31/470 = 6.5957%   (both boards are 470 tall)
-//   left column ends at 444   (964-444)/964 = 53.9419%
-//   right column starts at 488     488/964 = 50.6224%
-//
-// The left column is the same 26..444 on both boards, because the wide board's
-// left half *is* the square board: the same 470 with the same inset each side.
-// It used to run on to 470 there, 26 further than on the square, and those 26
-// were the whole of the awkwardness in the switch — they widened the artwork,
-// and by widening the column they also pulled the title up a line, which moved
-// the artwork as well as resized it. Held to the square's inset, the left
-// column is identical in both and nothing in it moves; the card simply grows a
-// second column to the right of it.
-const COLUMN_BAND = "top-[6.5957%] bottom-[6.5957%]";
-const LEFT_COLUMN = `left-[5.5319%] right-[5.5319%] @min-[944px]:left-[2.6971%] @min-[944px]:right-[53.9419%]`;
-const RIGHT_COLUMN = `left-[50.6224%] right-[2.6971%]`;
+// Position and size are measured against different things. `left` and `top`
+// are percentages of that empty space, so the pictures always start below the
+// hook. `width` and `height` are percentages of the card's width (cqw), so a
+// picture is the same share of the card on every card, however long its hook.
+// Only when the space is too short to hold a picture at that size does it
+// shrink to fit, and it is nudged up just enough to stay clear of the year.
+// A slightly negative left lets a picture hang past the text's edge.
+export type Slot = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  tilt: number;
+};
+const SLOTS: Record<number, Slot[]> = {
+  1: [{ left: 27.5, top: 22, width: 40, height: 34, tilt: -2 }],
+  2: [
+    { left: -4, top: 22, width: 44, height: 32, tilt: -3 },
+    { left: 48, top: 28, width: 44, height: 32, tilt: 2.5 },
+  ],
+  3: [
+    { left: 0.5, top: 22, width: 40, height: 28, tilt: -3.5 },
+    { left: 55, top: 22, width: 40, height: 28, tilt: 2.5 },
+    { left: 26, top: 39, width: 42, height: 27, tilt: -1 },
+  ],
+};
 
 export interface Artwork {
   src: string;
+  /** Replace any part of this picture's slot, for a picture that wants a
+   *  place of its own rather than the shared scatter. */
+  slot?: Partial<Slot>;
 }
 
 export interface CardDesign {
   /** The short title as set on the card. */
   heading: string;
+  /** A shorter title for phones, where the card is too narrow to fit the
+   *  full one in two lines. Falls back to `heading`. */
+  headingShort?: string;
+  /** The big line under the title: a question or claim that makes you click. */
+  hook: string;
+  /** Set the hook in another face instead of the default Plex light italic:
+   *  Bitcount Prop Double slanted, or Georgia italic. */
+  hookFont?: keyof typeof HOOK_FONTS;
   footer: string;
-  artwork: Artwork[];
-  /** Optional label above the intro. A colour marks it with a dot as a status. */
+  /** Pictures scattered across the card's empty middle, in order. */
+  artwork?: Artwork[];
+  /** Optional label in the top-right corner. A colour marks it with a dot as a status. */
   tag?: { label: string; color?: string };
-  /** The short intro, set down the right-hand column. */
+  /** The longer intro. Not drawn on the card for now. */
   description?: string;
   /** Fields the project sits under, listed along the bottom right. */
   keywords?: string[];
@@ -217,122 +249,172 @@ export default function ArtboardCard({
   title: string;
   design: CardDesign;
 }) {
-  const { heading, footer, artwork, tag, description, keywords } = design;
+  const {
+    heading,
+    headingShort,
+    hook,
+    hookFont,
+    footer,
+    tag,
+    keywords,
+    artwork,
+  } = design;
 
   return (
     <Link
       href={href}
       aria-label={title}
-      // Fixed width and one fixed type size, not a share of the grid: the card
-      // is drawn from a fixed artboard, so anything that scaled with the
-      // window would make the text drift against the artwork. 944px is the two
-      // old squares plus the gap that sat between them. max-w-full is the one
-      // exception, for windows narrower than a card.
-      //
-      // The shape is a container query on the content column, so it turns
-      // wide exactly when that column reaches 944 and the card can be drawn at
-      // its true size. Asking the window instead left a stretch where the card
-      // was called wide but only had 941 to draw in, and because the text does
-      // not scale with the board, that shortfall showed up as words moving
-      // between lines.
-      className="group relative block aspect-square w-[944px] max-w-full shrink-0 rounded-[15px] bg-white font-plex text-[16px] font-normal leading-[22px] text-[#1B1B1B] @min-[944px]:aspect-[964/470]"
+      // Sized by the page's grid: 460 when one card sits alone, and from 460 up
+      // to 540 when two share a row. The type does not scale with it.
+      className="group @container relative block aspect-[3/4] w-full rounded-[30px] sm:aspect-square bg-white font-plex text-[16px] font-normal leading-[21px] text-black"
     >
-      {/* Title, artwork, year. The artwork is the only part that flexes, so it
-          absorbs the whole difference between a one-line and a three-line
-          title and the year stays pinned to the bottom either way. */}
-      <div className={`absolute flex flex-col ${COLUMN_BAND} ${LEFT_COLUMN}`}>
-        {/* One running sentence, broken wherever the column runs out. The
-            artboard sets a subtitle like "Akuttelefonen 1813" on a line of its
-            own, but a break held there is a break that has to be right in both
-            boards, and it read as a gap in the middle of a title that was not
-            otherwise full. */}
-        <span>{heading}</span>
-
-        {/* min-h-0 lets this shrink below the image's own height, which is what
-            stops a tall picture from pushing the year off the bottom. The
-            margin is the clear space asked of it, top and bottom. */}
-        <div className="relative my-4 min-h-0 flex-1">
-          {artwork.map((art) => (
-            <Image
-              key={art.src}
-              src={art.src}
-              alt=""
-              fill
-              sizes="(max-width: 1000px) 46vw, 435px"
-              // Contain, not cover: the picture is fitted whole into the space
-              // left over and centred there, rather than cropped to fill it.
-              className="object-contain"
-            />
-          ))}
+      <div className={`absolute flex flex-col ${CONTENT}`}>
+        {/* Every card gets the same top, so the hook under it starts at the
+            same point on every card. From sm up that is exactly two lines of
+            title, with the tag floated into the top-right corner of the first
+            line: the title wraps around it, so the tag only shortens the first
+            line and the title keeps the full width on the second. On a phone
+            there is no room for both on two lines, so the tag gets a line of
+            its own above (kept empty when a card has no tag). A title is
+            clamped to two lines; anything past that ends in an ellipsis. */}
+        <TagLabel tag={tag} className="h-[21px] justify-end sm:hidden" />
+        <div className="mt-1 line-clamp-2 h-[42px] shrink-0 sm:mt-0">
+          <TagLabel
+            tag={tag}
+            className="float-right ml-4 hidden sm:flex"
+          />
+          {headingShort ? (
+            <>
+              <span className="sm:hidden">{headingShort}</span>
+              <span className="hidden sm:inline">{heading}</span>
+            </>
+          ) : (
+            heading
+          )}
         </div>
 
-        <span className="whitespace-nowrap">{footer}</span>
-      </div>
+        {/* 35px from sm up. On a phone the card is only ~340 wide, and at 35
+            the longest hook pushed the year and keywords out of the bottom. */}
+        <p
+          className={`mt-6 shrink-0 text-[26px] leading-[33px] sm:text-[35px] sm:leading-[44px] ${
+            hookFont ? HOOK_FONTS[hookFont] : "font-light italic"
+          }`}
+        >
+          {hook}
+        </p>
 
-      {/* The intro, with the tag over it and the keywords under it. Same shape
-          as the left column, so the intro centres against the artwork and the
-          keywords sit on the same line as the year. Dropped entirely on the
-          square board: there is no second column to set it in, and squeezing it
-          into the first would bury the artwork. */}
-      <div
-        className={`absolute hidden flex-col ${COLUMN_BAND} ${RIGHT_COLUMN} @min-[944px]:flex`}
-      >
-        {tag && (
-          <span className="flex items-center gap-[8px] self-end whitespace-nowrap">
-            {tag.color && (
-              <span
-                className="size-1 shrink-0 rounded-full"
-                style={{ backgroundColor: tag.color }}
-              />
-            )}
-            {tag.label}
-          </span>
-        )}
+        {/* The pictures, in the space left between the hook and the year.
+            flex-1 hands this box exactly that space and nothing more, so the
+            hook and the year stay exactly where they were with or without
+            pictures, and the pictures are positioned inside it. */}
+        <div aria-hidden className="pointer-events-none relative my-4 min-h-0 flex-1">
+          {artwork?.slice(0, 3).map((art, i) => {
+            const slot = {
+              ...SLOTS[Math.min(artwork.length, 3)][i],
+              ...art.slot,
+            };
+            return (
+              <div
+                key={art.src}
+                className="absolute"
+                style={{
+                  left: `${slot.left}%`,
+                  top: `max(0%, min(${slot.top}%, calc(100% - ${slot.height}cqw)))`,
+                  width: `${slot.width}cqw`,
+                  height: `min(${slot.height}cqw, 100%)`,
+                  transform: `rotate(${slot.tilt}deg)`,
+                }}
+              >
+                <Image
+                  src={art.src}
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 90vw, 480px"
+                  className="object-contain"
+                />
+              </div>
+            );
+          })}
+        </div>
 
-        <span className="flex min-h-0 flex-1 items-center">{description}</span>
-
-        {keywords && (
-          <span className="self-end whitespace-nowrap">
-            {keywords.join(" • ")}
-          </span>
-        )}
+        {/* mt-auto pins the year and keywords to the bottom however long the
+            text above runs. The keywords are held to one line: they wrap like
+            words into a box exactly one line tall, so whichever keywords do
+            not fit beside the year drop onto a hidden second line. They are
+            listed in order of importance, so the ones that go are the last.
+            Each keyword after the first carries its bullet in front, so the
+            visible line always ends on a whole keyword, never on a bullet. */}
+        <div className="mt-auto flex shrink-0 items-end justify-between gap-6 pt-4">
+          <span className="whitespace-nowrap">{footer}</span>
+          {keywords && (
+            <span className="flex h-[21px] min-w-0 flex-1 flex-wrap justify-end gap-x-[0.3em] overflow-hidden">
+              {keywords.map((keyword, i) => (
+                <span key={keyword} className="whitespace-nowrap">
+                  {i > 0 && "• "}
+                  {keyword}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Drawn rather than bordered, so hover can bend one outline into
           another. The two shapes are handed over as custom properties and the
           swap itself lives in globals.css, since a CSS transition is what
           interpolates them. non-scaling-stroke keeps the line exactly one
-          screen pixel whatever the board scales to.
-
-          One outline per board, each shown only at the size it was drawn for. A
-          viewBox stretches to fit its element, so reusing the wide drawing on
-          the square card would squash every wave along with it. */}
+          screen pixel whatever the board scales to. */}
+      {/* One outline per board, each shown only at the size it was drawn
+          for: a viewBox stretched to another shape would squash the corners
+          and every wave along with them. */}
       <Outline
-        board={SQUARE_W}
-        shape={SQUARE_OUTLINE}
-        className="@min-[944px]:hidden"
+        height={PHONE_H}
+        shape={PHONE_OUTLINE}
+        className="sm:hidden"
       />
       <Outline
-        board={WIDE_W}
-        shape={WIDE_OUTLINE}
-        className="hidden @min-[944px]:block"
+        height={BOARD_H}
+        shape={SQUARE_OUTLINE}
+        className="hidden sm:block"
       />
     </Link>
   );
 }
 
+function TagLabel({
+  tag,
+  className,
+}: {
+  tag?: CardDesign["tag"];
+  className: string;
+}) {
+  return (
+    <span
+      className={`flex shrink-0 items-center gap-[8px] whitespace-nowrap ${className}`}
+    >
+      {tag?.color && (
+        <span
+          className="size-1 shrink-0 rounded-full"
+          style={{ backgroundColor: tag.color }}
+        />
+      )}
+      {tag?.label}
+    </span>
+  );
+}
+
 function Outline({
-  board,
+  height,
   shape,
   className,
 }: {
-  board: number;
+  height: number;
   shape: { resting: string; wave: string };
   className: string;
 }) {
   return (
     <svg
-      viewBox={`0 0 ${board} ${BOARD_H}`}
+      viewBox={`0 0 ${SQUARE_W} ${height}`}
       aria-hidden
       className={`pointer-events-none absolute inset-0 size-full overflow-visible ${className}`}
     >
@@ -346,7 +428,7 @@ function Outline({
           } as React.CSSProperties
         }
         fill="none"
-        stroke="#1B1B1B"
+        stroke="#000000"
         strokeWidth={1}
         vectorEffect="non-scaling-stroke"
       />
