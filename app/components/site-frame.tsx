@@ -94,13 +94,14 @@ export default function SiteFrame({ children }: { children: ReactNode }) {
 
       {/* Sidebar: one fixed column running from the top of the main content
           down to the bottom margin, with the bio and the socials under it
-          centred in it together as one block. Pinned to the viewport, so it never moves on scroll. */}
+          centred in it together as one block, lifted a little above the middle by
+          the bottom padding. Pinned to the viewport, so it never moves on scroll. */}
       <div
         className="hidden lg:flex fixed inset-x-0 top-[87px] bottom-16 z-30 pointer-events-none"
       >
         <div className={`${CONTAINER} flex`}>
           <div
-            className={`pointer-events-auto flex flex-col justify-center gap-8 ${SIDEBAR}`}
+            className={`pointer-events-auto flex flex-col justify-center gap-8 pb-24 ${SIDEBAR}`}
           >
             <BioBlock />
             <SocialLinks />
