@@ -88,6 +88,7 @@ const projects: {
   {
     href: "/projects/hover-states",
     title: "Hover states, a collection of small interactions",
+    hidden: true,
     design: {
       heading: "Hover states",
       hook: "What happens when you get a little closer?",

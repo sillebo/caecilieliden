@@ -41,14 +41,14 @@ const PHONE_H = 627;
 // dissolving one drawing into another. Curves only interpolate against curves
 // of the same shape of path, which is why the resting rectangle is subdivided
 // into segments it does not otherwise need.
-const outlineFor = (
+export const outlineFor = (
   boardW: number,
   boardH: number,
   arcsX: number,
   arcsY: number,
+  restingRadius = 30,
 ) => {
   const INSET = 0.5; // the stroke's own centre line, half a pixel in
-  const RESTING_RADIUS = 30;
   // The handle length that turns a cubic into a quarter circle of radius one.
   const HANDLE = (4 / 3) * Math.tan(Math.PI / 8);
 
@@ -114,7 +114,7 @@ const outlineFor = (
   // The resting rectangle, cut into the same segments: a flat one for each of
   // the side's arcs, then the corner.
   const resting = (() => {
-    const r = RESTING_RADIUS;
+    const r = restingRadius;
     const reach = HANDLE * r;
     // Clockwise from the top-left corner's end: where each side starts, the
     // direction it runs in, and how many pieces it is cut into.

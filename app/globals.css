@@ -70,3 +70,20 @@
     transition: none;
   }
 }
+
+/* The vibrating button on the hover states page. */
+@keyframes jiggle {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) translate(-0.5px, 0.5px);
+  }
+  25% {
+    transform: rotate(0.4deg) translate(0.5px, -0.5px);
+  }
+  50% {
+    transform: rotate(1.6deg) translate(0.5px, 0.5px);
+  }
+  75% {
+    transform: rotate(-0.4deg) translate(-0.5px, -0.5px);
+  }
+}
