@@ -329,7 +329,7 @@ export default function ArtboardCard({
                   src={art.src}
                   alt=""
                   fill
-                  sizes="(max-width: 640px) 90vw, 480px"
+                  sizes="(max-width: 640px) 90vw, 570px"
                   className="object-contain"
                 />
               </div>

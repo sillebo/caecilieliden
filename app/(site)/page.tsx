@@ -22,7 +22,8 @@ const projects: {
         "Bachelor thesis: Co-designing AI for the Danish emergency medical helpline Akuttelefonen 1813",
       headingShort:
         "Bachelor thesis: Co-designing AI for the Danish emergency medical helpline",
-      hook: "How should we design AI for high-risk situations?",
+      // \u2060 (word joiner) keeps "high-risk" from splitting at its hyphen.
+      hook: "How should we design AI for high-\u2060risk situations?",
       footer: "2026",
       description:
         'Denmark\'s emergency helpline Akuttelefonen 1813 answers ~900,000 calls a year. A third of the calls are non-acute, with wait times of hours on the busiest days. We found uncertainty to be the main cause. People cannot tell whether their own situation counts as "acute." Through co-design with former callers, we developed a set of interaction design policies for an AI self-triage system that helps people assess their own situation with confidence.',
@@ -105,7 +106,7 @@ export default function Home() {
     <>
       {/* One square card a row until the content column can hold two of the
           old 460 squares (944 with their gap), then two a row that grow with
-          the column up to 540 each. The switch is a container query on the
+          the column up to 640 each. A single card beside the bio stops at 560. The switch is a container query on the
           content column, not the window — see the note on the container in
           SiteFrame. mx-auto only while the page is stacked, where the cards
           centre under the bio. Once the bio is a sidebar the cards start at
@@ -114,7 +115,7 @@ export default function Home() {
           lines up with the cards' left edge. */}
       <section
         aria-labelledby="design-projects"
-        className="mx-auto w-full max-w-[460px] lg:mx-0 @min-[944px]:max-w-[1104px]"
+        className="mx-auto w-full max-w-[460px] lg:mx-0 lg:max-w-[560px] @min-[944px]:max-w-[1304px]"
       >
         <SectionHeader id="design-projects">design projects</SectionHeader>
         <div className="grid grid-cols-1 content-start gap-6 @min-[944px]:grid-cols-2">

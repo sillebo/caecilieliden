@@ -15,7 +15,7 @@ import ContactBlock, { SocialLinks } from "@/app/components/contact-block";
 // them is fixed — no column ever absorbs the leftover width. Every fixed
 // element uses this same container, so they stay aligned with the content.
 //
-// The side padding is 48px from lg up. The flower pins itself to the
+// The side padding is 24px from lg up. The flower pins itself to the
 // viewport's top-left corner there (16 + 55 = 71 down), and the page starts
 // 87 down, so nothing beside it ever reaches up into its corner. Below lg the
 // flower scrolls with the page and the padding stays 16.
@@ -23,23 +23,23 @@ import ContactBlock, { SocialLinks } from "@/app/components/contact-block";
 // The gap between bio and content is 48 from lg up, twice the 24 between the
 // cards, so the bio reads as its own column rather than one more card.
 //
-// 892  = 96 padding + 288 sidebar + 48 gap + one 460 card.
-// 1488 = 96 padding + 240 sidebar + 48 gap + two 540 squares and their 24
-//        gap. Between 1400 and 1488 the squares shrink to fill the column, so
-//        the margins stay at 48; past 1488 they stop growing and the block
+// 944  = 48 padding + 288 sidebar + 48 gap + one 560 card.
+// 1640 = 48 padding + 240 sidebar + 48 gap + two 640 squares and their 24
+//        gap. Between 1296 and 1640 the squares shrink to fill the column, so
+//        the margins stay at 24; past 1640 they stop growing and the block
 //        centres.
 //
-// The switch is written at 1400, where the content column is comfortably
-// past the 944 that two squares need even with a classic scrollbar taking
-// its share of the window. The frame and the sidebar change together there,
-// and nothing before it, so on any narrower window the block holds one
-// column of cards and stays centred with the leftover split evenly.
+// The switch is written at 1296, where the content column is just past the
+// 944 that two squares need even with a classic scrollbar taking its share of
+// the window. The frame and the sidebar change together there, and nothing
+// before it, so on any narrower window the block holds one column of cards and
+// stays centred with the leftover split evenly.
 const CONTAINER =
-  "mx-auto w-full max-w-[844px] px-4 min-[1024px]:max-w-[892px] min-[1024px]:px-[48px] min-[1400px]:max-w-[1488px]";
+  "mx-auto w-full max-w-[844px] px-4 min-[1024px]:max-w-[944px] min-[1024px]:px-[24px] min-[1296px]:max-w-[1640px]";
 
 // The sidebar, and the spacer that keeps its width in the flow. The two are
 // the same column and must not drift apart.
-const SIDEBAR = "w-72 min-[1400px]:w-60";
+const SIDEBAR = "w-72 min-[1296px]:w-60";
 
 export default function SiteFrame({ children }: { children: ReactNode }) {
   return (
@@ -92,16 +92,16 @@ export default function SiteFrame({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      {/* Sidebar: one fixed column running from the top of the main content
-          down to the bottom margin, with the bio and the socials under it
-          centred in it together as one block, lifted a little above the middle by
-          the bottom padding. Pinned to the viewport, so it never moves on scroll. */}
+      {/* Sidebar: one fixed column with the bio at the top and the socials
+          under it. It starts 130 down, level with the top of the first card
+          (87 plus the section header's 43), which also keeps it clear of the
+          flower above. Pinned to the viewport, so it never moves on scroll. */}
       <div
-        className="hidden lg:flex fixed inset-x-0 top-[87px] bottom-16 z-30 pointer-events-none"
+        className="hidden lg:flex fixed inset-x-0 top-[130px] bottom-16 z-30 pointer-events-none"
       >
         <div className={`${CONTAINER} flex`}>
           <div
-            className={`pointer-events-auto flex flex-col justify-center gap-8 pb-24 ${SIDEBAR}`}
+            className={`pointer-events-auto flex flex-col gap-8 ${SIDEBAR}`}
           >
             <BioBlock />
             <SocialLinks />
