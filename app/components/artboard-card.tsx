@@ -403,6 +403,12 @@ function TagLabel({
   );
 }
 
+// The square card's outline on its own, for anything else that wants the same
+// wave. It bends when the nearest `group` around it is hovered.
+export function SquareOutline() {
+  return <Outline height={BOARD_H} shape={SQUARE_OUTLINE} className="" />;
+}
+
 function Outline({
   height,
   shape,

@@ -70,3 +70,11 @@
     transition: none;
   }
 }
+
+/* The radius of the hole in the "peek" hover state. Registered as a length so
+   the browser can animate it; an unregistered custom property only jumps. */
+@property --r {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}

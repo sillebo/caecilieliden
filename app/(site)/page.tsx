@@ -86,6 +86,23 @@ const projects: {
     },
   },
   {
+    href: "/projects/hover-states",
+    title: "Hover states, a collection of small interactions",
+    design: {
+      heading: "Hover states",
+      hook: "What happens when you get a little closer?",
+      footer: "2026",
+      keywords: ["Interaction Design", "Creative Coding", "Play"],
+      artwork: [
+        // The needles piece from the page, frozen mid-hover.
+        {
+          src: "/projects/hover-states/needles.svg",
+          slot: { left: 0, top: 100, width: 88.9, height: 40, tilt: 0 },
+        },
+      ],
+    },
+  },
+  {
     href: "/projects/codesign-project",
     title: "Co-designing with a Live-Action Roleplay Community",
     hidden: true,

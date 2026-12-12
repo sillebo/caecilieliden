@@ -61,6 +61,7 @@ const PROJECT_ORDER = [
   "/projects/co-design-ai-acute-health",
   "/projects/led-installation-strangers-transit",
   "/projects/1000-rejections-journey-creative-data-viz",
+  "/projects/hover-states",
   "/projects/codesign-project",
 ];
 
