@@ -1,38 +1,26 @@
 import ArticleColumn, {
   ArticleChapter,
 } from "@/app/components/article-column";
-import {
-  BloomTile,
-  LettersTile,
-  NeedlesTile,
-  RevealTile,
-  ShyTile,
-  WaveTile,
-} from "./hover-tiles";
 
-// One full-width chapter: the page is the collection itself, so there is no
-// text column to alternate with.
+// A plain pill, drawn like the site's "next project" button: 36px tall, so an
+// 18px radius makes each end a true half-circle. No hover state of its own yet.
+function Pill({ children }: { children: string }) {
+  return (
+    <button
+      type="button"
+      className="flex h-9 items-center rounded-[18px] border border-black bg-white px-[18px] font-mono text-[14px] whitespace-nowrap text-black"
+    >
+      {children}
+    </button>
+  );
+}
+
 const CHAPTERS: ArticleChapter[] = [
   {
-    id: "collection",
-    label: "hover states",
+    id: "pill",
+    label: "pill",
     full: true,
-    content: (
-      <>
-        <p>
-          A small collection of things that happen when you get close. Move over
-          each square, or drag a finger across it.
-        </p>
-        <div className="grid grid-cols-1 gap-6 pt-4 min-[640px]:grid-cols-2 min-[1024px]:grid-cols-3">
-          <WaveTile />
-          <NeedlesTile />
-          <BloomTile />
-          <LettersTile />
-          <RevealTile />
-          <ShyTile />
-        </div>
-      </>
-    ),
+    content: <Pill>hover me</Pill>,
   },
 ];
 
